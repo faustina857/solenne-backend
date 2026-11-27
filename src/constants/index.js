@@ -34,10 +34,33 @@ const MAX_WISHLIST_PRODUCTS = 100;
 // Public "preview" endpoints do database work for anyone, so they get a stricter limit.
 const PREVIEW_RATE_LIMIT = Object.freeze({ windowMs: 60 * MS_PER_SECOND, limit: 30 });
 
+const CURRENCY = 'NGN';
+// Written in statusHistory when the system (not a person) made the change.
+const SYSTEM_ACTOR = 'system';
+
+const ORDER_STATUS = Object.freeze({
+  PENDING_PAYMENT: 'pending_payment',
+  PROCESSING: 'processing',
+  SHIPPED: 'shipped',
+  DELIVERED: 'delivered',
+  CANCELLED: 'cancelled',
+});
+const PAYMENT_STATUS = Object.freeze({
+  PENDING: 'pending',
+  PAID: 'paid',
+  FAILED: 'failed',
+  REFUNDED: 'refunded',
+});
+const CANCELLATION_STATUS = Object.freeze({
+  PENDING: 'pending',
+  APPROVED: 'approved',
+  REJECTED: 'rejected',
+});
 module.exports = { 
   MS_PER_SECOND, ROLES, NIGERIAN_STATES, BCRYPT_COST, 
   MAX_ADDRESSES, CODE_LENGTH, CODE_PATTERN, CODE_TTL_MINUTES, CODE_TTL_MS, 
  IMAGE_URL_MAX_LENGTH, IMAGE_PUBLIC_ID_MAX_LENGTH, 
     GENDERS, PRODUCT_SORTS, LOW_STOCK_THRESHOLD, MAX_CART_QUANTITY, MAX_CART_LINES, 
-    MAX_WISHLIST_PRODUCTS, PREVIEW_RATE_LIMIT
+    MAX_WISHLIST_PRODUCTS, PREVIEW_RATE_LIMIT, CURRENCY, SYSTEM_ACTOR, ORDER_STATUS, 
+    PAYMENT_STATUS, CANCELLATION_STATUS
 };

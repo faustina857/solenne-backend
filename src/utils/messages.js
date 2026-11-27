@@ -1,3 +1,4 @@
+const {ORDER_STATUS} = require('../constants');
 // Single source for every user-facing message (target-backend.md section 13).
 // Messages with dynamic parts (OUT_OF_STOCK, INSUFFICIENT_STOCK, PRICE_CHANGED,
 // CATEGORY_NOT_EMPTY) hold a generic default. The service passes the specific text.
@@ -60,6 +61,12 @@ const ERRORS = defineErrors([
     "We couldn't confirm this payment. Please contact support with your order number.",
   ],
   ['ORDER_NOT_CANCELLABLE', 409, "This order has already shipped and can't be cancelled."],
+  ['ORDER_NOT_PAYABLE', 409, "This order can't be paid anymore. Please place a new order."],
+  [
+    'CANCELLATION_ALREADY_REQUESTED',
+    409,
+    "You've already sent a cancellation request for this order.",
+  ],
   [
     'CATEGORY_NOT_EMPTY',
     409,
@@ -114,6 +121,10 @@ const VALIDATION_MESSAGES = Object.freeze({
   'objectId.invalid': "That selection isn't valid.",
 });
 
+// Money is stored in kobo, people read naira: 150000 kobo -> ₦1,500.
+const formatNaira = (kobo) =>
+  `₦${(kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: kobo % 100 ? 2 : 0 })}`;
+
 const MESSAGES = Object.freeze({
   CODE_FORMAT: 'Enter the 6-digit code from your email.',
   LOGGED_OUT: 'You have been logged out.',
@@ -163,6 +174,36 @@ const MESSAGES = Object.freeze({
   CART_UNAVAILABLE: (label) => `${label} is no longer available. Please remove it from your cart.`,
   ITEM_IN_CART_LIMIT: (label, inCart, stock) =>
     `You already have ${inCart} of ${label} in your cart, and only ${stock} ${stock === 1 ? 'is' : 'are'} in stock.`,
+  TOTAL_CHANGED: (expected, actual) =>
+    `The total for your order changed from ${formatNaira(expected)} to ${formatNaira(actual)}.`,
+  CHECKOUT_USED: 'This checkout was already used. Please check your orders, or start checkout again.',
+  IDEMPOTENCY_KEY_INVALID:
+    'The checkout key must be 8 to 100 letters, numbers, hyphens or underscores.',
+  ORDER_PLACED: 'Order placed. Waiting for payment.',
+  ORDER_EXPIRED: "Your order expired because payment wasn't completed.",
+  ORDER_ALREADY_PAID: 'This order has already been paid.',
+  ORDER_CANCELLED_BY_CUSTOMER: 'You cancelled this order.',
+  PAYMENT_START_FAILED_NOTE: "We couldn't start your payment, so the order was cancelled.",
+  PAYMENT_CONFIRMED: 'Payment confirmed.',
+  PAYMENT_LATE_RESTOCKED:
+    'Payment received after the order expired. Your items were reserved again.',
+  PAYMENT_LATE_NO_STOCK:
+    'Payment received after the order expired, but the items sold out. We will refund you.',
+  ORDER_STATUS_LINE: Object.freeze({
+    [ORDER_STATUS.PENDING_PAYMENT]: 'Waiting to receive your payment.',
+    [ORDER_STATUS.PROCESSING]: "We've received your payment and are preparing your order.",
+    [ORDER_STATUS.SHIPPED]: 'Your order is on its way.',
+    [ORDER_STATUS.DELIVERED]: 'Your order has been delivered.',
+    [ORDER_STATUS.CANCELLED]: 'This order was cancelled.',
+  }),
+  ORDER_CANCEL_BLOCKED: Object.freeze({
+    [ORDER_STATUS.PENDING_PAYMENT]: "This order hasn't been paid yet, so you can cancel it directly.",
+    [ORDER_STATUS.PROCESSING]:
+      'This order has been paid. Please send a cancellation request and our team will review it.',
+    [ORDER_STATUS.SHIPPED]: "This order has already shipped and can't be cancelled.",
+    [ORDER_STATUS.DELIVERED]: "This order has already been delivered and can't be cancelled.",
+    [ORDER_STATUS.CANCELLED]: 'This order has been cancelled.',
+  }),
 });
 
-module.exports = { ERRORS, EMPTY, VALIDATION_MESSAGES, MESSAGES };
+module.exports = { ERRORS, EMPTY, VALIDATION_MESSAGES, MESSAGES, formatNaira };

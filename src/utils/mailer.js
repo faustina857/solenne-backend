@@ -1,6 +1,7 @@
 const env = require('../config/env');
 const logger = require('../config/logger');
 const { CODE_TTL_MINUTES} = require('../constants');
+const { formatNaira } = require('./messages')
 
 const BREVO_SEND_URL = 'https://api.brevo.com/v3/smtp/email';
 const EMAIL_REQUEST_TIMEOUT_MS = 10000
@@ -120,4 +121,29 @@ const sendPasswordResetEmail = ({ to, name, code }) =>
     }),
   });
 
-module.exports = { sendWelcomeEmail, sendVerificationEmail, sendPasswordResetEmail };
+const orderRow = ({ name, size, color, quantity, lineTotal }) =>
+  `<tr><td style="padding:4px 0">${escapeHtml(name)} (${escapeHtml(size)}, ${escapeHtml(color)}) × ${quantity}</td><td style="text-align:right">${formatNaira(lineTotal)}</td></tr>`;
+
+const orderBlock = ({ items, deliveryFee, total }) => `
+  <table style="width:100%;border-collapse:collapse;margin:16px 0">
+    ${items.map(orderRow).join('')}
+    <tr><td style="padding:4px 0">Delivery</td><td style="text-align:right">${formatNaira(deliveryFee)}</td></tr>
+    <tr><td style="padding:8px 0;border-top:1px solid #ddd"><strong>Total</strong></td><td style="text-align:right;border-top:1px solid #ddd"><strong>${formatNaira(total)}</strong></td></tr>
+  </table>`;
+
+const sendOrderConfirmationEmail = ({ to, name, order }) => {
+  const { street, city, state } = order.shippingAddress;
+  return sendWithRetry({
+    to,
+    name,
+    subject: `Your Solenne order ${order.orderNumber}`,
+    html: render({
+      name,
+      intro: `Thank you! We've received your payment for order <strong>${order.orderNumber}</strong> and we're getting it ready.`,
+      action: orderBlock(order),
+      outro: `We'll deliver to ${escapeHtml(street)}, ${escapeHtml(city)}, ${escapeHtml(state)}.`,
+    }),
+  });
+};
+
+module.exports = { sendWelcomeEmail, sendVerificationEmail, sendPasswordResetEmail, sendOrderConfirmationEmail };

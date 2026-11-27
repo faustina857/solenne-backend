@@ -3,6 +3,7 @@ const logger = require('./config/logger');
 const { connectDb, disconnectDb } = require('./config/db');
 const app = require('./app');
 const SHUTDOWN_TIMEOUT_MS = 10 * 1000;
+const { startExpiryJob } = require('./modules/orders/orders.service')
 
 // After one of these the process state can't be trusted. Log and exit; the host restarts it.
 const crash = (label) => (err) => {
@@ -33,7 +34,7 @@ const shutdown = (server, signal) => {
 
 const start = async () => {
   await connectDb();
-
+  startExpiryJob();
   const server = app.listen(env.port, (err) => {
     if (err) throw err;
     logger.info({ port: env.port, env: env.nodeEnv }, 'Solenne API listening');

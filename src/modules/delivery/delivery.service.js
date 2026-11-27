@@ -29,18 +29,29 @@ const listZones = async ({ includeInactive }, user) => {
   return zones.map(toPublicZone);
 };
 
-// Used when a customer saves an address: the city must be one the admin listed.
-// Returns the zone so the caller can store the admin's spelling.
-const requireDeliveryArea = async ({ state, city }) => {
-  const zone = await DeliveryZone.findOne({ state, cityKey: normalize(city), ...ACTIVE_ONLY })
+// One rule for "which zone covers this address", used when saving an address and at checkout.
+const findActiveZone = ({ state, city }) =>
+  DeliveryZone.findOne({ state, cityKey: normalize(city), ...ACTIVE_ONLY })
     .select(ZONE_FIELDS)
     .lean();
+
+// Used when a customer saves an address: the city must be one the admin listed.
+// Returns the zone so the caller can store the admin's spelling.
+const requireDeliveryArea = async (address) => {
+  const zone = await findActiveZone(address);
   if (!zone) {
     throw AppError.fromCode(ERRORS.VALIDATION_ERROR, undefined, {
       errors: [{ field: 'city', message: MESSAGES.CITY_NOT_LISTED }],
     });
   }
   return zone;
+};
+
+// Used at checkout: the fee always comes from the zone on the server, never from the client.
+const getDeliveryFee = async (address) => {
+  const zone = await findActiveZone(address);
+  if (!zone) throw AppError.fromCode(ERRORS.AREA_NOT_DELIVERABLE);
+  return zone.fee;
 };
 
 // Adds `deliverable` (and `deliveryMessage` when false) to each address. An address can
@@ -105,6 +116,7 @@ module.exports = {
   normalize,
   listZones,
   requireDeliveryArea,
+  getDeliveryFee,
   addDeliveryStatus,
   createZone,
   updateZone,

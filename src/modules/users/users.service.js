@@ -177,11 +177,16 @@ const deleteAddress = async (userId, addressIdParam) => {
   if (modifiedCount === 0) throw AppError.fromCode(ERRORS.ADDRESS_NOT_FOUND);
 };
 
+// One of the user's own addresses (ownership check included: another user's id is "not found").
+const getAddress = (userId, addressIdParam) => 
+  findAddress(userId, toObjectId(addressIdParam));
+
 module.exports = {
   toPublicUser,
   findAuthUser,
   updateProfile,
   listAddresses,
+  getAddress,
   createAddress,
   updateAddress,
   deleteAddress,

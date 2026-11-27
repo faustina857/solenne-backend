@@ -13,7 +13,7 @@ const schema = Joi.object({
   JWT_EXPIRES_IN: Joi.string().default('7d'),
   FRONTEND_URL: Joi.string().uri({ scheme: ['http', 'https'] }).required(),
   ALLOWED_ORIGINS: Joi.string().required(),
-//   PAYSTACK_SECRET_KEY: Joi.string().required(),
+  PAYSTACK_SECRET_KEY: Joi.string().pattern(/^sk_(test|live)_/).required(),
   BREVO_API_KEY: Joi.string().required(),
   EMAIL_FROM: Joi.string().email().required(),
   EMAIL_FROM_NAME: Joi.string().default('Solenne'),
@@ -59,5 +59,6 @@ module.exports = Object.freeze({
   frontendUrl: stripTrailingSlashes(value.FRONTEND_URL),
   allowedOrigins: value.ALLOWED_ORIGINS.split(',').map(stripTrailingSlashes).filter(Boolean),
   email: { apiKey: value.BREVO_API_KEY, from: value.EMAIL_FROM, fromName: value.EMAIL_FROM_NAME },
+  paystack: { secretKey: value.PAYSTACK_SECRET_KEY },
   admin: { email: value.ADMIN_EMAIL, password: value.ADMIN_PASSWORD },
 });

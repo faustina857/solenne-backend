@@ -6,7 +6,6 @@ const { ERRORS, MESSAGES } = require('../../utils/messages');
 const {
   MAX_CART_QUANTITY,
   MAX_CART_LINES,
-  DUPLICATE_KEY_ERROR_CODE,
 } = require('../../constants');
 
 // Only this file uses these, so they live here.
@@ -116,7 +115,7 @@ const ensureCart = async (userId) => {
   try {
     await Cart.updateOne({ user: userId }, { $setOnInsert: { user: userId } }, { upsert: true });
   } catch (error) {
-    if (error.code !== DUPLICATE_KEY_ERROR_CODE) throw error;
+    if (error.code !== 11000) throw error;
   }
 };
 
@@ -267,5 +266,12 @@ const mergeCart = async (userId, items) => {
   }
   return getCart(userId);
 };
+// After payment we remove only the ordered lines: the shopper may have added other
+// items to the cart while they were paying.
+const removePurchasedItems = (userId, skus) =>
+  Cart.updateOne({ user: userId }, { $pull: { items: { sku: { $in: skus } } } });
 
-module.exports = { getCart, previewCart, addItem, updateItem, removeItem, clearCart, mergeCart };
+module.exports = { 
+  getCart, previewCart, addItem, updateItem, removeItem, 
+  clearCart, mergeCart, removePurchasedItems 
+};

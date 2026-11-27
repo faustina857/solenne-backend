@@ -13,6 +13,10 @@ const productsRoutes = require('./modules/products/products.routes');
 const deliveryRoutes = require('./modules/delivery/delivery.routes')
 const cartRoutes = require('./modules/cart/cart.routes');
 const wishlistRoutes = require('./modules/wishlist/wishlist.routes');
+const ordersRoutes = require('./modules/orders/orders.routes');
+const paymentsRoutes = require('./modules/payments/payments.routes');
+const { webhook } = require('./modules/payments/payments.controller');
+
 const JSON_BODY_LIMIT = '100kb';
 const API_PREFIX = '/api/solenne/v1';
 const HEALTH_PATH = `${API_PREFIX}/health`;
@@ -45,6 +49,16 @@ app.use(cors(corsOptions));
 app.get(HEALTH_PATH, (req, res) => sendSuccess(res, { status: 'ok' }));
 
 app.use(globalLimiter);
+
+// The webhook is mounted BEFORE express.json on purpose. Paystack signs the exact raw bytes
+// it sends, and express.json would replace them with a parsed object. express.raw keeps
+// them as a Buffer so the signature can be checked.
+app.post(
+  `${API_PREFIX}/payments/webhook`,
+  express.raw({ type: 'application/json', limit: JSON_BODY_LIMIT }),
+  webhook,
+);
+
 app.use(express.json({ limit: JSON_BODY_LIMIT }));
 
 // Module routers are mounted here as each step adds them.
@@ -56,6 +70,8 @@ app.use(`${API_PREFIX}/products`, noStore, productsRoutes);
 app.use(`${API_PREFIX}/delivery`, noStore, deliveryRoutes)
 app.use(`${API_PREFIX}/cart`, noStore, cartRoutes);
 app.use(`${API_PREFIX}/wishlist`, noStore, wishlistRoutes);
+app.use(`${API_PREFIX}/orders`, noStore, ordersRoutes);
+app.use(`${API_PREFIX}/payments`, noStore, paymentsRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
