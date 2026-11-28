@@ -12,7 +12,6 @@ const { getSkip } = require('../../utils/pagination');
 const { getCart } = require('../cart/cart.service');
 const { getAddress } = require('../users/users.service');
 const { getDeliveryFee } = require('../delivery/delivery.service');
-const { fieldError } = require('../categories/categories.service');
 const {
   ORDER_STATUS,
   PAYMENT_STATUS,
@@ -185,7 +184,7 @@ const assertReady = ({ issues, total }, expectedTotal) => {
 
 const assertValidIdempotencyKey = (key) => {
   if (key !== undefined && !IDEMPOTENCY_KEY_PATTERN.test(key)) {
-    throw fieldError('Idempotency-Key', MESSAGES.IDEMPOTENCY_KEY_INVALID);
+    throw AppError.fromCode(ERRORS.BAD_REQUEST);
   }
 };
 

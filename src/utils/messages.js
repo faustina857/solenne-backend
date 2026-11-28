@@ -61,7 +61,7 @@ const ERRORS = defineErrors([
     "We couldn't confirm this payment. Please contact support with your order number.",
   ],
   ['ORDER_NOT_CANCELLABLE', 409, "This order has already shipped and can't be cancelled."],
-  ['ORDER_NOT_PAYABLE', 409, "This order can't be paid anymore. Please place a new order."],
+  ['ORDER_NOT_PAYABLE', 409, "This order is no longer waiting for payment. Please check your orders or n place a new one."],
   [
     'CANCELLATION_ALREADY_REQUESTED',
     409,
@@ -177,8 +177,6 @@ const MESSAGES = Object.freeze({
   TOTAL_CHANGED: (expected, actual) =>
     `The total for your order changed from ${formatNaira(expected)} to ${formatNaira(actual)}.`,
   CHECKOUT_USED: 'This checkout was already used. Please check your orders, or start checkout again.',
-  IDEMPOTENCY_KEY_INVALID:
-    'The checkout key must be 8 to 100 letters, numbers, hyphens or underscores.',
   ORDER_PLACED: 'Order placed. Waiting for payment.',
   ORDER_EXPIRED: "Your order expired because payment wasn't completed.",
   ORDER_ALREADY_PAID: 'This order has already been paid.',
@@ -194,7 +192,7 @@ const MESSAGES = Object.freeze({
     [ORDER_STATUS.PROCESSING]: "We've received your payment and are preparing your order.",
     [ORDER_STATUS.SHIPPED]: 'Your order is on its way.',
     [ORDER_STATUS.DELIVERED]: 'Your order has been delivered.',
-    [ORDER_STATUS.CANCELLED]: 'This order was cancelled.',
+    [ORDER_STATUS.CANCELLED]: 'This order has been cancelled.',
   }),
   ORDER_CANCEL_BLOCKED: Object.freeze({
     [ORDER_STATUS.PENDING_PAYMENT]: "This order hasn't been paid yet, so you can cancel it directly.",

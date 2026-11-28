@@ -20,8 +20,8 @@ const schema = Joi.object({
 //   CLOUDINARY_CLOUD_NAME: Joi.string().required(),
 //   CLOUDINARY_API_KEY: Joi.string().required(),
 //   CLOUDINARY_API_SECRET: Joi.string().required(),
-  ADMIN_EMAIL: Joi.string().email().required(),
-  ADMIN_PASSWORD: Joi.string().min(8).max(72).required(),
+  ADMIN_EMAIL: Joi.string().email(),
+  ADMIN_PASSWORD: Joi.string().min(8).max(72),
 }).unknown(true);
 
 // Describe the problem in a human-readable way for each validation error.
