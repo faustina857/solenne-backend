@@ -82,7 +82,6 @@ const userSchema = new mongoose.Schema(
     },
     phone: { 
         type: String, 
-        unique: true,
         trim: true 
     },
     emailVerified: { 
@@ -106,5 +105,8 @@ const userSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+// Lets the admin search customers by whole words in the name ($text). Email is matched exactly.
+userSchema.index({ name: 'text' });
 
 module.exports = mongoose.model('User', userSchema);

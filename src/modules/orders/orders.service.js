@@ -136,12 +136,13 @@ const recordSales = (items, session) =>
 // Cancels the order that matches `filter` and puts its stock back, in one transaction.
 // The filter decides which orders may be cancelled, so only one caller can win:
 // the stock is restored exactly once. Returns the cancelled order, or null if none matched.
-const cancelOrder = (filter, { note, by }) =>
+// `extraSet` adds fields to the same atomic update (the admin uses it to set needsRefund).
+const cancelOrder = (filter, { note, by, extraSet }) =>
   inTransaction(async (session) => {
     const order = await Order.findOneAndUpdate(
       filter,
       {
-        $set: { orderStatus: ORDER_STATUS.CANCELLED },
+        $set: { orderStatus: ORDER_STATUS.CANCELLED, ...extraSet },
         $push: { statusHistory: historyEntry(ORDER_STATUS.CANCELLED, note, by) },
       },
       { new: true, session },
@@ -493,8 +494,9 @@ module.exports = {
   requestCancellation,
   retryPayment,
   startExpiryJob,
-  // Used by the payments service:
+  // Used by the payments and admin service:
   inTransaction,
+  cancelOrder,
   reserveStock,
   recordSales,
   historyEntry,

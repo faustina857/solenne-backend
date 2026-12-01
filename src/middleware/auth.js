@@ -2,7 +2,7 @@ const AppError = require('../utils/appError');
 const { ERRORS } = require('../utils/messages');
 const { verifyToken, readAuthCookie } = require('../utils/jwt');
 const { findAuthUser } = require('../modules/users/users.service');
-const { MS_PER_SECOND } = require('../constants');
+const { MS_PER_SECOND, ROLES } = require('../constants');
 
 // Loads the user from the database on every request, so deactivation, role changes
 // and password changes take effect immediately (the token only proves who you are).
@@ -46,7 +46,7 @@ const optionalAuthenticate = async (req, res, next) => {
 };
 
 // Restricts access to users with one of the specified roles. Roles are defined in the User model.
-// Use after authenticate: router.use(authenticate, requireRole(ROLES.ADMIN)).
+// Use after authenticate.
 const requireRole =
   (...roles) =>
   (req, res, next) => {
@@ -54,4 +54,8 @@ const requireRole =
     next();
   };
 
-module.exports = { authenticate, optionalAuthenticate, requireRole };
+// One shared guard for every admin route. Express runs an array of middleware in order:
+// first "must be logged in", then "must be an admin". Defined once here instead of in each router.
+const adminOnly = [authenticate, requireRole(ROLES.ADMIN)];
+
+module.exports = { authenticate, optionalAuthenticate, requireRole, adminOnly };

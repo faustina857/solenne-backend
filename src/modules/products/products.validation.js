@@ -2,11 +2,8 @@ const Joi = require('joi');
 const { objectId } = require('../../middleware/validate');
 const { paginationKeys } = require('../../utils/pagination');
 const { MESSAGES } = require('../../utils/messages');
-const {
-  GENDERS, PRODUCT_SORTS, IMAGE_URL_MAX_LENGTH,
-  IMAGE_PUBLIC_ID_MAX_LENGTH,
-} = require('../../constants');
-
+const { GENDERS, PRODUCT_SORTS } = require('../../constants');
+const { image } = require('../uploads/uploads.validation');
 
 // Sizes and colors are cleaned the same way on save and in filters, so "m", " M " and "M"
 // are one size, and "off  white" and "Off White" are one color. Filters then match exactly.
@@ -44,10 +41,6 @@ const slug = Joi.string().trim().lowercase().max(150).pattern(/^[a-z0-9]+(?:-[a-
 const price = Joi.number().integer().min(1).max(10_000_000_000);
 const stock = Joi.number().integer().min(0).max(10000);
 
-const image = Joi.object({
-  url: Joi.string().uri({ scheme: 'https' }).max(IMAGE_URL_MAX_LENGTH).required(),
-  publicId: Joi.string().trim().max(IMAGE_PUBLIC_ID_MAX_LENGTH).required(),
-});
 const variant = Joi.object({
   sku: sku.required(),
   size: size.required(),

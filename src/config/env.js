@@ -17,9 +17,9 @@ const schema = Joi.object({
   BREVO_API_KEY: Joi.string().required(),
   EMAIL_FROM: Joi.string().email().required(),
   EMAIL_FROM_NAME: Joi.string().default('Solenne'),
-//   CLOUDINARY_CLOUD_NAME: Joi.string().required(),
-//   CLOUDINARY_API_KEY: Joi.string().required(),
-//   CLOUDINARY_API_SECRET: Joi.string().required(),
+  CLOUDINARY_CLOUD_NAME: Joi.string().required(),
+  CLOUDINARY_API_KEY: Joi.string().required(),
+  CLOUDINARY_API_SECRET: Joi.string().required(),
   ADMIN_EMAIL: Joi.string().email(),
   ADMIN_PASSWORD: Joi.string().min(8).max(72),
 }).unknown(true);
@@ -60,5 +60,10 @@ module.exports = Object.freeze({
   allowedOrigins: value.ALLOWED_ORIGINS.split(',').map(stripTrailingSlashes).filter(Boolean),
   email: { apiKey: value.BREVO_API_KEY, from: value.EMAIL_FROM, fromName: value.EMAIL_FROM_NAME },
   paystack: { secretKey: value.PAYSTACK_SECRET_KEY },
+  cloudinary: {
+    cloudName: value.CLOUDINARY_CLOUD_NAME,
+    apiKey: value.CLOUDINARY_API_KEY,
+    apiSecret: value.CLOUDINARY_API_SECRET,
+  },
   admin: { email: value.ADMIN_EMAIL, password: value.ADMIN_PASSWORD },
 });

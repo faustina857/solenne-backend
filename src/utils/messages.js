@@ -61,12 +61,19 @@ const ERRORS = defineErrors([
     "We couldn't confirm this payment. Please contact support with your order number.",
   ],
   ['ORDER_NOT_CANCELLABLE', 409, "This order has already shipped and can't be cancelled."],
-  ['ORDER_NOT_PAYABLE', 409, "This order is no longer waiting for payment. Please check your orders or n place a new one."],
+  ['ORDER_NOT_PAYABLE', 409, "This order is no longer waiting for payment. Please check your orders or place a new one."],
   [
     'CANCELLATION_ALREADY_REQUESTED',
     409,
     "You've already sent a cancellation request for this order.",
   ],
+  ['ORDER_STATUS_INVALID', 409, "This order can't be moved to that status right now."],
+  [
+    'CANCELLATION_PENDING',
+    409,
+    'This order has a cancellation request waiting. Approve or reject it first.',
+  ],
+  ['REFUND_NOT_NEEDED', 409, "This order doesn't have a refund waiting."],
   [
     'CATEGORY_NOT_EMPTY',
     409,
@@ -90,6 +97,7 @@ const EMPTY = Object.freeze({
   DELIVERY_ZONES: "We're not delivering anywhere yet. Please check back soon.",
   ADMIN_ORDERS: 'No orders match these filters.',
   ADMIN_LOW_STOCK: 'Everything is well stocked.',
+  ADMIN_CUSTOMERS: 'No customers match your search.'
 });
 
 // Per-field messages for Joi, keyed by Joi's error type.
@@ -119,11 +127,15 @@ const VALIDATION_MESSAGES = Object.freeze({
   'object.min': 'Send at least one field to update.',
   'object.and': 'Send the category and the sub-category together.',
   'objectId.invalid': "That selection isn't valid.",
+  'date.format': 'Enter a valid date.',
+  'date.min': 'This date must be on or after the start date.',
 });
 
 // Money is stored in kobo, people read naira: 150000 kobo -> ₦1,500.
 const formatNaira = (kobo) =>
   `₦${(kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: kobo % 100 ? 2 : 0 })}`;
+// "pending_payment" -> "pending payment", for sentences a person reads.
+const statusLabel = (status) => status.replace('_', ' ');
 
 const MESSAGES = Object.freeze({
   CODE_FORMAT: 'Enter the 6-digit code from your email.',
@@ -187,6 +199,14 @@ const MESSAGES = Object.freeze({
     'Payment received after the order expired. Your items were reserved again.',
   PAYMENT_LATE_NO_STOCK:
     'Payment received after the order expired, but the items sold out. We will refund you.',
+  IMAGE_URL_INVALID: 'Upload the image through the store uploader and use the address it returns.',
+  STATUS_CHANGE_INVALID: (current, target) =>
+    `This order is ${statusLabel(current)}, so it can't be marked ${statusLabel(target)}.`,
+  ORDER_CHANGED: 'This order just changed. Please refresh and try again.',
+  NO_PENDING_CANCELLATION: "This order doesn't have a cancellation request waiting.",
+  CANCELLATION_APPROVED: 'Cancellation approved. Your refund is being arranged.',
+  CANCELLATION_REJECTED: "We couldn't cancel this order. It is still being prepared.",
+  REFUND_RECORDED: 'Refund recorded.',
   ORDER_STATUS_LINE: Object.freeze({
     [ORDER_STATUS.PENDING_PAYMENT]: 'Waiting to receive your payment.',
     [ORDER_STATUS.PROCESSING]: "We've received your payment and are preparing your order.",

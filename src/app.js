@@ -16,6 +16,8 @@ const wishlistRoutes = require('./modules/wishlist/wishlist.routes');
 const ordersRoutes = require('./modules/orders/orders.routes');
 const paymentsRoutes = require('./modules/payments/payments.routes');
 const { webhook } = require('./modules/payments/payments.controller');
+const adminRoutes = require('./modules/admin/admin.routes');
+const uploadsRoutes = require('./modules/uploads/uploads.routes');
 
 const JSON_BODY_LIMIT = '100kb';
 const API_PREFIX = '/api/solenne/v1';
@@ -72,6 +74,8 @@ app.use(`${API_PREFIX}/cart`, noStore, cartRoutes);
 app.use(`${API_PREFIX}/wishlist`, noStore, wishlistRoutes);
 app.use(`${API_PREFIX}/orders`, noStore, ordersRoutes);
 app.use(`${API_PREFIX}/payments`, noStore, paymentsRoutes);
+app.use(`${API_PREFIX}/admin`, noStore, adminRoutes);
+app.use(`${API_PREFIX}/uploads`, noStore, uploadsRoutes);
 app.use(notFound);
 app.use(errorHandler);
 
