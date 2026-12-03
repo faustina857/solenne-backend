@@ -476,13 +476,24 @@ const expireUnpaidOrders = async () => {
   if (cancelledCount > 0) logger.info({ cancelledCount }, 'Expired unpaid orders cancelled');
 };
 
+// Returns a function that stops the schedule and waits for a run that is already in
+// progress, so shutdown never closes the database under a running cancel.
 const startExpiryJob = () => {
+  let currentRun = Promise.resolve();
   // Never let a failed run become an unhandled rejection (that would stop the server).
-  const run = () =>
-    expireUnpaidOrders().catch((error) => logger.error({ err: error }, 'Order expiry job failed'));
+  const run = () => {
+    currentRun = expireUnpaidOrders().catch((error) =>
+      logger.error({ err: error }, 'Order expiry job failed'),
+    );
+    return currentRun;
+  };
   // Once at start, because a free host may have been asleep past some expiry times.
   run();
-  cron.schedule(EXPIRY_JOB_SCHEDULE, run);
+  const task = cron.schedule(EXPIRY_JOB_SCHEDULE, run);
+  return async () => {
+    task.stop();
+    await currentRun;
+  };
 };
 
 module.exports = {

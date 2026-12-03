@@ -6,7 +6,7 @@ const { ERRORS } = require('../../utils/messages');
 const { MAX_ADDRESSES } = require('../../constants');
 const { normalize, addDeliveryStatus, requireDeliveryArea} = require('../delivery/delivery.service')
 
-const AUTH_USER_FIELDS = 'name email phone role emailVerified isActive passwordChangedAt createdAt';
+const AUTH_USER_FIELDS = 'name email phone role emailVerified isActive passwordChangedAt tokenVersion createdAt';
 // The address fields that decide "same place". Changing any of them changes the fingerprint.
 const LOCATION_FIELDS = ['street', 'city', 'state'];
 const AREA_FIELDS = ['state', 'city']

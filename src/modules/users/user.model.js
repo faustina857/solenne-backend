@@ -93,6 +93,9 @@ const userSchema = new mongoose.Schema(
         default: true 
     },
     passwordChangedAt: Date,
+    // Goes up by 1 on every password change. A token carries the version it was issued with,
+    // so a counter (not a clock) decides which sessions are still valid.
+    tokenVersion: { type: Number, default: 0 },
     emailVerification: { 
         type: codeSchema, 
         select: false

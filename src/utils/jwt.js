@@ -7,8 +7,8 @@ const AUTH_COOKIE_NAME = 'solenne_token';
 const ALGORITHM = 'HS256';
 
 // "sub" (subject) is the standard JWT field for the user id. "iat" (issued at) is added automatically.
-const signToken = (userId) =>
-  jwt.sign({ sub: String(userId) }, env.jwt.secret, {
+const signToken = (userId, tokenVersion) =>
+  jwt.sign({ sub: String(userId), ver: tokenVersion ?? 0 }, env.jwt.secret, {
     algorithm: ALGORITHM,
     expiresIn: env.jwt.expiresIn,
   });

@@ -2,8 +2,7 @@ const AppError = require('../utils/appError');
 const { ERRORS } = require('../utils/messages');
 const { verifyToken, readAuthCookie } = require('../utils/jwt');
 const { findAuthUser } = require('../modules/users/users.service');
-const { MS_PER_SECOND, ROLES } = require('../constants');
-
+const { ROLES } = require('../constants');
 // Loads the user from the database on every request, so deactivation, role changes
 // and password changes take effect immediately (the token only proves who you are).
 // Throws when the token is bad or the account can't be used. Shared by both middlewares below.
@@ -13,12 +12,11 @@ const loadUser = async (token) => {
   if (!user) throw AppError.fromCode(ERRORS.UNAUTHENTICATED);
   if (!user.isActive) throw AppError.fromCode(ERRORS.ACCOUNT_DISABLED);
 
-  // Tokens issued before the last password change are no longer valid.
-  const changedAt = user.passwordChangedAt
-    ? Math.floor(user.passwordChangedAt.getTime() / MS_PER_SECOND)
-    : 0;
-  if (payload.iat < changedAt) throw AppError.fromCode(ERRORS.SESSION_EXPIRED);
-
+    // A password change raises tokenVersion, so tokens issued before it no longer match.
+  // `?? 0` treats accounts and tokens from before this field existed as version 0.
+  if ((payload.ver ?? 0) !== (user.tokenVersion ?? 0)) {
+    throw AppError.fromCode(ERRORS.SESSION_EXPIRED);
+  }
   return user;
 };
 

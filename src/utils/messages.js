@@ -14,7 +14,7 @@ const ERRORS = defineErrors([
   ['UNAUTHENTICATED', 401, 'Please log in to continue.'],
   ['SESSION_EXPIRED', 401, 'Your session has expired. Please log in again.'],
   ['INVALID_CREDENTIALS', 401, 'Incorrect email or password.'],
-  ['INVALID_CODE', 400, 'This code is incorrect or has expired. Please request a new one.'],
+  ['INVALID_CODE', 400, 'That code is incorrect or has expired. Please request a new one.'],
   ['BAD_REQUEST', 400, "We couldn't read that request. Please try again."],
   ['FORBIDDEN', 403, "You don't have permission to do that."],
   ['ACCOUNT_DISABLED', 403, 'This account has been deactivated. Please contact support.'],
@@ -36,7 +36,7 @@ const ERRORS = defineErrors([
   ['NOT_FOUND', 404, "We couldn't find what you're looking for."],
   ['ROUTE_NOT_FOUND', 404, "That page or action doesn't exist."],
   ['EMAIL_EXISTS', 409, 'An account with this email already exists. Try logging in instead.'],
-  ['CONFLICT', 409, 'Already exists. Please use a different value.'],
+  ['CONFLICT', 409, 'That already exists. Please use a different value.'],
   ['OUT_OF_STOCK', 409, 'Sorry, that item just sold out.'],
   ['INSUFFICIENT_STOCK', 409, "There isn't enough stock for that quantity."],
   ['CART_HAS_ISSUES', 409, 'Some items in your cart changed. Please review them.'],
@@ -97,7 +97,7 @@ const EMPTY = Object.freeze({
   DELIVERY_ZONES: "We're not delivering anywhere yet. Please check back soon.",
   ADMIN_ORDERS: 'No orders match these filters.',
   ADMIN_LOW_STOCK: 'Everything is well stocked.',
-  ADMIN_CUSTOMERS: 'No customers match your search.'
+  ADMIN_CUSTOMERS: 'No customers match your search.',
 });
 
 // Per-field messages for Joi, keyed by Joi's error type.
@@ -135,7 +135,7 @@ const VALIDATION_MESSAGES = Object.freeze({
 const formatNaira = (kobo) =>
   `₦${(kobo / 100).toLocaleString('en-NG', { minimumFractionDigits: kobo % 100 ? 2 : 0 })}`;
 // "pending_payment" -> "pending payment", for sentences a person reads.
-const statusLabel = (status) => status.replace('_', ' ');
+const statusLabel = (status) => status.replaceAll('_', ' ');
 
 const MESSAGES = Object.freeze({
   CODE_FORMAT: 'Enter the 6-digit code from your email.',
@@ -199,7 +199,7 @@ const MESSAGES = Object.freeze({
     'Payment received after the order expired. Your items were reserved again.',
   PAYMENT_LATE_NO_STOCK:
     'Payment received after the order expired, but the items sold out. We will refund you.',
-  IMAGE_URL_INVALID: 'Upload the image through the store uploader and use the address it returns.',
+  IMAGE_URL_INVALID: "We couldn't accept this image. Please upload it again.",
   STATUS_CHANGE_INVALID: (current, target) =>
     `This order is ${statusLabel(current)}, so it can't be marked ${statusLabel(target)}.`,
   ORDER_CHANGED: 'This order just changed. Please refresh and try again.',

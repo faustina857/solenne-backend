@@ -18,7 +18,10 @@ const CODE_PURPOSES = Object.freeze({
 const DUMMY_HASH = bcrypt.hashSync('placeholder-never-matches', BCRYPT_COST);
 
 const hashPassword = (password) => bcrypt.hash(password, BCRYPT_COST);
-const buildAuthResponse = (user) => ({ user: toPublicUser(user), token: signToken(user._id) });
+const buildAuthResponse = (user) => ({ 
+  user: toPublicUser(user), 
+  token: signToken(user._id, user.tokenVersion) 
+});
 
 const hashCode = (purpose, code) => crypto.createHmac('sha256',env.jwt.secret).update(`${purpose}:${code}`).digest('hex');
 
@@ -137,7 +140,10 @@ const resetPassword = async ({ email, code, password }) => {
     userId: user._id,
     purpose: CODE_PURPOSES.PASSWORD_RESET,
     code,
-    update: { $set: { password: passwordHash, passwordChangedAt: new Date() } },
+    update: {
+      $set: { password: passwordHash, passwordChangedAt: new Date() },
+      $inc: { tokenVersion: 1 },
+    },
   });
   return MESSAGES.PASSWORD_RESET;
 };
@@ -150,9 +156,9 @@ const changePassword = async (userId, { currentPassword, newPassword }) => {
   }
   await User.updateOne(
     { _id: userId },
-    { $set: { 
-        password: await hashPassword(newPassword), 
-        passwordChangedAt: new Date() } 
+    {
+      $set: { password: await hashPassword(newPassword), passwordChangedAt: new Date() },
+      $inc: { tokenVersion: 1 },
     },
   );
   return MESSAGES.PASSWORD_CHANGED;
